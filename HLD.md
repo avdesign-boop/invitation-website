@@ -22,7 +22,7 @@ We build every design ourselves as a coded page and sell them in packages. A pac
 ## Architecture
 Modular monolith: one server, one folder per service (Business, Billing, Template, Wedding, Invite, Rendering, Entry layer). Each folder owns its tables and exposes a small public interface. Any folder can be split into its own service later.
 
-The Entry layer checks the session on dashboard requests, reads the wedding slug from the path (demo) or the host name (launch), finds the wedding, and routes guest pages to Rendering and dashboard requests to the business services. The root domain serves the dashboard and marketing.
+The Entry layer checks the session on dashboard requests, reads the wedding slug from the path (path style, used at launch) or the host name (subdomain style, later), finds the wedding, and routes guest pages to Rendering and dashboard requests to the business services. The root domain serves the dashboard and marketing.
 
 ## Service communication
 Services call each other only through one shared caller function, for example `call("wedding.getEvents", input)`. In the monolith it runs the target service's code directly. If a service is moved out, only the caller function changes to send HTTP requests. Every service defines clear inputs and outputs, and no service reads another service's tables.
@@ -37,11 +37,8 @@ Vercel Pro for the app, with functions in Mumbai. Supabase Pro in Mumbai for Pos
 Environment settings turn features on or off with no code changes:
 - `SIGNUP_ENABLED` (default on): off blocks business sign-up.
 - `BILLING_ENABLED` (default on): off lets every business use every package and does not use Stripe.
-- `LOGIN_HINT_EMAIL` and `LOGIN_HINT_PASSWORD` (default unset): when both are set, the login page shows that account with a button that fills it in.
 - `DEVICE_VERIFICATION_ENABLED` (default on): off skips the emailed code that a new browser needs at login.
 - `RESEND_API_KEY` and `EMAIL_FROM`: when unset, magic links and login codes are printed in the server log.
-
-A demo is one combination of these settings plus the sample data in `web/server/demo/`. See `planning/demo.md`.
 
 ## Data and storage
 - Postgres for core data, with one schema per service so each service owns its tables.

@@ -8,7 +8,6 @@ import { api } from "@/lib/api";
 
 type LoginSettings = {
   signupEnabled: boolean;
-  loginHint: { email: string; password: string } | null;
 };
 
 type LoginResponse = { business: { id: string } } | { verificationRequired: true; challengeId: string };
@@ -21,7 +20,7 @@ export default function LoginPage() {
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [settings, setSettings] = useState<LoginSettings>({ signupEnabled: true, loginHint: null });
+  const [settings, setSettings] = useState<LoginSettings>({ signupEnabled: true });
 
   useEffect(() => {
     api<LoginSettings>("GET", "/api/config")
@@ -99,8 +98,6 @@ export default function LoginPage() {
     );
   }
 
-  const hint = settings.loginHint;
-
   return (
     <AuthCard title="Business login">
       <form onSubmit={submit} className="space-y-4">
@@ -121,23 +118,6 @@ export default function LoginPage() {
         {error && <p className="text-sm text-red-600">{error}</p>}
         <AuthButton busy={busy} label="Sign in" busyLabel="Signing in..." />
       </form>
-      {hint && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-stone-700">
-          <p className="font-medium">Try this account</p>
-          <p>{hint.email}</p>
-          <p>{hint.password}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setEmail(hint.email);
-              setPassword(hint.password);
-            }}
-            className="mt-2 text-amber-700 hover:underline"
-          >
-            Fill in these details
-          </button>
-        </div>
-      )}
       <div className="flex justify-between text-sm">
         <Link href="/forgot-password" className="text-amber-700 hover:underline">
           Forgot password?

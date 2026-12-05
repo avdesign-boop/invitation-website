@@ -1,4 +1,4 @@
-# Build Plan (Demo)
+# Build Plan
 
 Build in order. Each step lists what to build, where the details live, and how to know it is done. Frontend screens come last.
 
@@ -31,9 +31,9 @@ Build in order. Each step lists what to build, where the details live, and how t
 ## Step 3: Template service
 **Status:** done.
 
-**Build** Package and Design tables, a seed with one demo package, the coded designs, `GET /api/packages`, `GET /api/packages/{id}`, `template.getDesign`, `template.getDesigns`. Details: `backend/03-template.md`.
+**Build** Package and Design tables, a seed with the Royal Marigold package, the coded designs, `GET /api/packages`, `GET /api/packages/{id}`, `template.getDesign`, `template.getDesigns`. Details: `backend/03-template.md`.
 
-The demo package needs EVENT designs for a few event types (for example Mehendi, Haldi, Sangeet, Wedding Ceremony) and at least two SUMMARY designs for different guest types.
+The first package needs EVENT designs for a few event types (for example Mehendi, Haldi, Sangeet, Wedding Ceremony) and at least two SUMMARY designs for different guest types.
 
 **Done when** the package APIs return the seeded designs.
 
@@ -42,7 +42,7 @@ The demo package needs EVENT designs for a few event types (for example Mehendi,
 
 **Build** slug check, wedding create, list, get, edit and delete, event add, edit, delete and reorder, `wedding.findBySlug`, `wedding.getEvents`, Wedding create calls `billing.canUsePackage`. Details: `backend/04-wedding.md`.
 
-Billing for the demo has only `billing.canUsePackage`, which checks that the business owns the package. Details: `backend/02-billing.md`.
+Billing has only `billing.canUsePackage`, which checks that the business owns the package. Details: `backend/02-billing.md`.
 
 **Done when** a logged-in business can create a wedding with a package, add events with designs, and delete the wedding.
 
@@ -64,28 +64,24 @@ Details: `backend/06-invitation-rendering.md`, `backend/07-domain.md`, `backend/
 
 **Done when** a link opens and shows the right designs, times and names, and a missing or turned-off link behaves as specified.
 
-## Step 7: Demo data and end-to-end check
-**Status:** demo seed built. The end-to-end run-through is pending.
-
-**Build** a demo seed: a demo business set to ACTIVE, one wedding with its events and several links (a summary link and single-event links, with different times and invited by).
-
-The demo data is in `web/server/demo/`. The settings and commands are in `demo.md`.
+## Step 7: End-to-end check
+**Status:** pending.
 
 **Done when** the whole flow in `end-to-end-flow.md` runs from sign-up to viewing the invite.
 
 ## Step 8: Frontend screens
 **Status:** done.
 
-**Build** the dashboard screens in `frontend/`: marketing and login, dashboard home, wedding setup (couple, events, links, preview), package library. Billing screens come after the demo. The screen details are planned when we reach this step.
+**Build** the dashboard screens in `frontend/`: marketing and login, dashboard home, wedding setup (couple, events, links, preview), package library. Billing screens come after launch. The screen details are planned when we reach this step.
 
 **Done when** a business can do the full flow in the browser.
 
 ## Step 9: Deploy
-**Status:** done. The demo deployment is retired.
+**Status:** done.
 
 **Build** deploy to Vercel with Supabase Postgres. Ask before any infra change.
 
-**Done when** your partner can open the demo and a sample invite link.
+**Done when** the app is live and a sample invite link opens.
 
-## After the demo
+## After launch
 Stripe checkout and webhook for package purchases, email setup (Resend account and sender domain), wildcard subdomain addresses, analytics, custom domains. See `decisions.md` for open points.

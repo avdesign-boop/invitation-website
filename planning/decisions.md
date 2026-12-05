@@ -3,10 +3,9 @@
 ## Made
 - Stack: Next.js, Postgres with Prisma, Stripe. Start as one app, split into services later if needed.
 - No RSVP.
-- Demo addresses carry the slug in the path: `<app-url>/w/{slug}/i/{token}`. At launch they use `{slug}.<our-domain>/i/{token}`. The Entry layer supports both.
-- Feature settings: `SIGNUP_ENABLED`, `BILLING_ENABLED`, `DEVICE_VERIFICATION_ENABLED` and `LOGIN_HINT_EMAIL` / `LOGIN_HINT_PASSWORD` turn sign-up, billing, the new-device email code and a login hint on or off with no code changes. A demo is one combination of these settings plus the sample data in `web/server/demo/` (see `planning/demo.md`).
-- Database host: Supabase only. Production is Supabase Pro in Mumbai. Development and previews use a separate free Supabase project. Neon is retired.
-- The demo is retired and its Vercel deployment is no longer needed.
+- Invite addresses carry the slug in the path (`<app-url>/w/{slug}/i/{token}`) at launch. A subdomain style (`{slug}.<our-domain>/i/{token}`) comes later. The Entry layer supports both.
+- Feature settings: `SIGNUP_ENABLED`, `BILLING_ENABLED` and `DEVICE_VERIFICATION_ENABLED` turn sign-up, billing and the new-device email code on or off with no code changes.
+- Database host: Supabase only. Production is Supabase Pro in Mumbai. Development and previews use a separate free Supabase project.
 - Releases: launch work is built on `end-to-end-flow`, which is merged into `main`. `main` serves production, and Vercel is switched to deploy `main` when launch is ready.
 - Launch address: `invites.av-design.in`, a subdomain, because `av-design.in` already serves another site from GitHub Pages and stays untouched. Invite links stay path-style at launch (`invites.av-design.in/w/{slug}/i/{token}`). Per-wedding subdomain addresses come after launch.
 - At launch billing is off (`BILLING_ENABLED=false`) and the first businesses pay outside the app. Stripe package purchases come after launch.

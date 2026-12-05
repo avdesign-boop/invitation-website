@@ -12,9 +12,8 @@ The project folder is `web/`. It has a backend side and a frontend side.
   - `db.ts` : the Prisma client, `withTransaction` and `isUniqueViolation`. The client adds `connect_timeout=15` to the database address when it has none, and retries a query up to three times when the database cannot be reached (for example while a sleeping database wakes up). Queries inside a transaction are not retried.
   - `errors.ts` : `AppError(status, message)`.
   - `http.ts` : `handle` (turns errors into responses) and the route builders `authedRoute` and `publicRoute`.
-  - `config.ts` : the feature settings (`signupEnabled`, `billingEnabled`, `loginHint`) read from environment variables.
+  - `config.ts` : the feature settings (`signupEnabled`, `billingEnabled`, `deviceVerificationEnabled`) read from environment variables.
 - `web/server/prisma/` : `schema.prisma` (one Postgres schema per service), `migrations/` and `seed.ts`.
-- `web/server/demo/` : the sample data and its seed command.
 - `web/app/api/` : the JSON endpoints. Each file only names the operation it exposes.
 - `web/middleware.ts` : maps `{slug}.ROOT_DOMAIN/i/{token}` to `/w/{slug}/i/{token}`. It does nothing when `ROOT_DOMAIN` is not set.
 
@@ -70,7 +69,7 @@ Rules:
 ## Where things are
 - API routes: `web/app/api/`
   - business: `api/business/*` (signup, set-password, login, verify-device, forgot-password, logout, me)
-  - config: `api/config` (tells the login page whether sign-up is on and returns the login hint, if set)
+  - config: `api/config` (tells the login page whether sign-up is on)
   - packages: `api/packages`, `api/packages/[id]`
   - weddings: `api/weddings`, `api/weddings/slug-check`, `api/weddings/[id]`, `api/weddings/[id]/events`, `api/weddings/[id]/events/order`, `api/weddings/[id]/links`
   - events: `api/events/[id]`
@@ -94,12 +93,12 @@ Rules:
 
 ## Environment
 - `DATABASE_URL` : Postgres connection.
-- `APP_URL` : base address used for invite links in the demo.
+- `APP_URL` : base address used for invite links, for example `https://invites.av-design.in`.
 - `DIRECT_URL` : the Postgres address that migrations use.
 - `ROOT_DOMAIN` : when set, invite links use `{slug}.ROOT_DOMAIN` and `middleware.ts` handles them.
 - `COMPANY_URL` : where missing or turned-off links redirect.
 
-## Demo versus launch
+## Launch settings
 - `server/services/business/mailer.ts` emails magic links and login codes through Resend's HTTP API when `RESEND_API_KEY` and `EMAIL_FROM` are set, and prints them in the server log otherwise.
-- Demo data lives only in `web/server/demo/` (`data.json` and `seed.ts`; see `planning/demo.md`). `server/prisma/seed.ts` seeds only the package and designs, which stay at launch.
-- Feature settings (`SIGNUP_ENABLED`, `BILLING_ENABLED`, `DEVICE_VERIFICATION_ENABLED`, `LOGIN_HINT_EMAIL`, `LOGIN_HINT_PASSWORD`) are read in `server/lib/config.ts`. Only the business service (sign-up and the new-device code), the billing service and `api/config` use them.
+- `web/server/prisma/seed.ts` seeds the package and its designs.
+- Feature settings (`SIGNUP_ENABLED`, `BILLING_ENABLED`, `DEVICE_VERIFICATION_ENABLED`) are read in `server/lib/config.ts`. Only the business service (sign-up and the new-device code), the billing service and `api/config` use them.

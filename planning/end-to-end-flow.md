@@ -38,8 +38,8 @@ Every request from the browser enters through the Entry layer. For dashboard cal
 
 | Step | Request | Internal calls |
 |---|---|---|
-| Open the link | GET <app-url>/w/aarav-meera/i/{token} (demo) or aarav-meera.ourdomain.com/i/{token} (launch) | none yet |
-| Find the wedding | Entry layer reads the slug from the path (demo) or the host (launch) | `wedding.findBySlug` |
+| Open the link | GET <app-url>/w/aarav-meera/i/{token} (path style, used at launch) or aarav-meera.ourdomain.com/i/{token} (subdomain style, later) | none yet |
+| Find the wedding | Entry layer reads the slug from the path (path style, used at launch) or the host (subdomain style, later) | `wedding.findBySlug` |
 | Load the link | Rendering reads the token | `invite.getForRender` (wedding id and token) |
 | Load event details | Rendering | `wedding.getEvents` (the link's event ids, in order, each with its design id) |
 | Load designs | Rendering | `template.getDesigns` (the event designs for a single-event link, or the link's design for a summary link) |
@@ -47,9 +47,6 @@ Every request from the browser enters through the Entry layer. For dashboard cal
 | Respond | 200 HTML. The browser runs the scroll animations and loads static files from the CDN | none |
 
 Not-found and turned-off cases are described in `backend/10-link-open-flow.md`.
-
-## Demo
-A demo skips the register and payment steps in sections 1 and 2 by using the settings and sample data described in `demo.md`.
 
 ## Open points
 1. Email setup before launch: a Resend account, a verified sender domain, the API key and the sender address.

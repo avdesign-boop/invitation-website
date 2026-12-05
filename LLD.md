@@ -32,7 +32,7 @@
 - A disabled link shows the wedding's default page if `showDefaultPageWhenOff` is on, otherwise redirects to our company website.
 - A link that does not exist, or belongs to a different wedding slug, redirects to our company website.
 - Times display in Asia/Kolkata.
-- The Entry layer reads the wedding slug from the path `/w/{slug}/...` (demo) or from the host name `{slug}.<our-domain>` (launch). The invite URL returned to the business uses whichever style is active.
+- The Entry layer reads the wedding slug from the path `/w/{slug}/...` (path style, used at launch) or from the host name `{slug}.<our-domain>` (subdomain style, later). The invite URL returned to the business uses whichever style is active.
 
 ## Services (one folder each, one server)
 Business, Billing, Template, Wedding, Invite, Rendering, Entry layer. Each owns its tables and exposes a small public interface. Other folders never read its tables directly. Each service's tables live in their own Postgres schema, and Prisma is used for database access. Details in `planning/backend/`.

@@ -7,9 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:demo": "tsx server/demo/seed.ts",
-    "postinstall": "prisma generate",
-    "demo:reset": "tsx server/demo/seed.ts --reset"
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
