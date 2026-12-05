@@ -1,10 +1,13 @@
-# Marketing, Sign-up, Login, Plan Selection
+# Marketing, Sign-up, Login
 
 ## Screens
-Landing page, pricing, sign-up, login, forgot password, plan picker.
+Landing page, pricing, sign-up, login, device verification (enter the emailed code), forgot password.
+
+## Login page settings
+The login page hides the sign-up link when sign-up is off.
 
 ## Needs from backend
-Accounts, Billing.
+Business.
 
 ## To decide
-Brand and tone, pricing page content, demo invitation to show.
+Brand and tone, pricing page content, a sample invitation to show.

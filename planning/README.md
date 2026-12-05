@@ -3,7 +3,7 @@
 Master file. Each item links to a detail file. Fill in the detail files before building.
 
 ## Product summary
-B2B platform. Invitation businesses subscribe, pick one of our template packages, and create wedding invitation websites. Guests open an invite link on phone or browser. Multiple events per wedding, bride-side and groom-side events. The business creates invite links (summary or single event, per audience and side); the couple shares them. No guest list. Each wedding has a domain with our startup's name in it. No RSVP.
+B2B platform. Invitation businesses buy our template packages (a one-time fee per package) and create wedding invitation websites. Guests open an invite link on phone or browser. Multiple events per wedding, bride-side and groom-side events. The business creates invite links (summary or single event, per audience and side); the couple shares them. No guest list. Each wedding has a domain with our startup's name in it. No RSVP.
 
 ## Product tasks
 1. Business onboarding
@@ -32,7 +32,7 @@ Related flow: [backend/10-link-open-flow.md](backend/10-link-open-flow.md) (what
 ## Frontend
 | # | Area | Detail file | Status |
 |---|---|---|---|
-| 1 | Marketing, sign-up, login, plan selection | [frontend/01-marketing-and-auth.md](frontend/01-marketing-and-auth.md) | not started |
+| 1 | Marketing, sign-up, login | [frontend/01-marketing-and-auth.md](frontend/01-marketing-and-auth.md) | not started |
 | 2 | Dashboard home | [frontend/02-dashboard-home.md](frontend/02-dashboard-home.md) | not started |
 | 3 | Wedding setup screens | [frontend/03-wedding-setup.md](frontend/03-wedding-setup.md) | not started |
 | 4 | Package library | [frontend/04-templates.md](frontend/04-templates.md) | planning |
@@ -45,6 +45,7 @@ Related flow: [backend/10-link-open-flow.md](backend/10-link-open-flow.md) (what
 - [decisions.md](decisions.md): decisions made and open questions
 - [end-to-end-flow.md](end-to-end-flow.md): the whole journey, step by step
 - [build-plan.md](build-plan.md): the order to build in, with done-when checks
+- [hosting-and-security.md](hosting-and-security.md): expected load, the hosting plan and the security plan
 
 ## Working rules (from Claude.md)
 Ask before infra changes and before running tools. Summary after every code change. Keep HLD.md and LLD.md updated. No code comments unless asked.

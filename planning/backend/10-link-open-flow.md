@@ -3,7 +3,7 @@
 **Purpose:** what happens, step by step, when a guest opens an invite link.
 
 ## Public route
-GET <app-url>/w/{slug}/i/{token} (demo) or GET {slug}.<our-domain>/i/{token} (launch)
+GET <app-url>/w/{slug}/i/{token} (path style, used at launch) or GET {slug}.<our-domain>/i/{token} (subdomain style, later)
 { Host }
 { }
 { 200: HTML invite page | 200: HTML default page (link is off and the wedding enabled it) | 302: redirect to our company website (link or wedding does not exist, or link is off and no default page) | 500: generic error page }
@@ -11,7 +11,7 @@ GET <app-url>/w/{slug}/i/{token} (demo) or GET {slug}.<our-domain>/i/{token} (la
 There is no JSON API for this flow. The server sends finished HTML.
 
 ## Steps
-1. The Entry layer reads the wedding slug from the path (demo) or the host (launch) and calls the Wedding service to find the wedding.
+1. The Entry layer reads the wedding slug from the path (path style, used at launch) or the host (subdomain style, later) and calls the Wedding service to find the wedding.
 2. The Rendering service reads the token from the path and calls the Invite service for that link.
 3. If the wedding or link is missing, or the link belongs to a different wedding, redirect to our company website.
 4. If the link is off, show the wedding's default page when `showDefaultPageWhenOff` is on, otherwise redirect to our company website.

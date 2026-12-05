@@ -34,7 +34,6 @@ GET /api/packages/{id}
 - `template.getDesigns` takes { designIds } and returns the same for each id.
 
 ## To decide
-- How packages are priced (see Billing)
 - Which event types and guest types the first packages cover
 
 ## Depends on

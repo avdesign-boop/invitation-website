@@ -7,7 +7,8 @@
 - The slug is suggested from the names, for example `aarav-meera`, and the business can change it.
 - Slug rules: lowercase letters, numbers and hyphens, 3 to 40 characters, unique, and not a reserved name (`www`, `app`, `admin`, `api`).
 - The slug can be edited at any time. Links already shared contain the old slug and stop working after a change. The editor shows a clear warning before saving. The business is responsible for resharing.
-- Creating a wedding is checked against the plan's wedding limit (details in Billing).
+- Creating a wedding requires that the business owns the package (checked with Billing). There is no limit on the number of weddings.
+- The package cannot be changed after the wedding is created. To use another package, create a new wedding.
 
 - Each wedding uses one package, chosen at creation.
 
@@ -28,7 +29,7 @@ GET /api/weddings/slug-check?slug={slug}
 POST /api/weddings
 { Cookie: session, Content-Type: application/json }
 { brideName, groomName, slug, packageId }
-{ 201: { id, slug } | 400: { error: "invalid input" } | 403: { error: "plan limit reached" } | 409: { error: "slug taken" } }
+{ 201: { id, slug } | 400: { error: "invalid input" } | 403: { error: "package not purchased" } | 409: { error: "slug taken" } }
 
 GET /api/weddings
 { Cookie: session }
@@ -79,10 +80,6 @@ PUT /api/weddings/{id}/events/order
 ## Internal calls (through the shared caller function)
 - `wedding.findBySlug` takes { slug } and returns { id, brideName, groomName, showDefaultPageWhenOff } or nothing.
 - `wedding.getEvents` takes { weddingId, eventIds } and returns the events in that order, each with its designId.
-- `wedding.countByBusiness` takes { businessId } and returns the number of weddings.
-
-## To decide
-- Whether the package can change after events exist
 
 ## Depends on
-Business, Billing (plan limit), Template (package and event designs), Invite (removing links).
+Business, Billing (package ownership), Template (package and event designs), Invite (removing links).
