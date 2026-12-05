@@ -1,7 +1,7 @@
 # High-Level Design
 
 ## Goal
-B2B platform: invitation businesses buy a subscription, pick one of our template packages, and create wedding invitation websites for their couples. Guests open a link on mobile or browser. No RSVP, no guest list.
+B2B platform: invitation businesses buy our template packages (a one-time fee per package) and create wedding invitation websites for their couples. Guests open a link on mobile or browser. No RSVP, no guest list.
 
 ## Actors
 - **Business:** pays, picks a package, creates weddings, events and invite links.
@@ -9,12 +9,12 @@ B2B platform: invitation businesses buy a subscription, pick one of our template
 - **Guest:** opens a link and sees that invite.
 
 ## Main flow
-1. Business signs up and subscribes.
+1. Business signs up and buys a template package.
 2. Business creates a wedding: couple names, a slug and a package.
 3. Business adds events. Each is tagged bride side, groom side, or both, and uses its design from the package.
 4. Business creates invite links. Each is a single event, or a summary of chosen events with a summary design, plus audience label, text, and optional per-event time and invited by.
 5. Business sends the links to the couple.
-6. Guest opens the link. The demo address is `<app-url>/w/{slug}/i/{token}`. At launch it becomes `{slug}.<our-domain>/i/{token}`. The server builds that invite's page with the right design.
+6. Guest opens the link at `invites.av-design.in/w/{slug}/i/{token}`. Later it can move to an address per wedding, such as `{slug}.<our-domain>/i/{token}`. The server builds that invite's page with the right design.
 
 ## Templates
 We build every design ourselves as a coded page and sell them in packages. A package has one design for each event type and several summary designs for different guest types. Businesses only supply text details.
@@ -30,18 +30,18 @@ Services call each other only through one shared caller function, for example `c
 ## Tech stack
 TypeScript with Next.js (App Router) and React for the dashboard and invite pages, styled with Tailwind CSS. Services live in separate folders inside the one app. Prisma is used for database access.
 
-## Hosting (demo)
-Vercel free tier for the app and Neon free tier for Postgres. No domain changes for the demo.
+## Hosting
+Vercel Pro for the app, with functions in Mumbai. Supabase Pro in Mumbai for Postgres. A separate free Supabase project serves development and previews. Production is the `main` branch.
 
 ## Feature settings
 Environment settings turn features on or off with no code changes:
 - `SIGNUP_ENABLED` (default on): off blocks business sign-up.
-- `BILLING_ENABLED` (default on): off lets every business create weddings and does not use Stripe.
+- `BILLING_ENABLED` (default on): off lets every business use every package and does not use Stripe.
 - `LOGIN_HINT_EMAIL` and `LOGIN_HINT_PASSWORD` (default unset): when both are set, the login page shows that account with a button that fills it in.
 - `DEVICE_VERIFICATION_ENABLED` (default on): off skips the emailed code that a new browser needs at login.
 - `RESEND_API_KEY` and `EMAIL_FROM`: when unset, magic links and login codes are printed in the server log.
 
-A demo is one combination of these settings plus the sample data in `app/demo/`. See `planning/demo.md`.
+A demo is one combination of these settings plus the sample data in `web/server/demo/`. See `planning/demo.md`.
 
 ## Data and storage
 - Postgres for core data, with one schema per service so each service owns its tables.
@@ -51,11 +51,11 @@ A demo is one combination of these settings plus the sample data in `app/demo/`.
 ## Scope
 - MVP: all services above.
 - Last phase: analytics.
-- Launch: wildcard subdomain addresses with our domain, nameserver move, CDN.
-- Later: custom domains.
+- Launch: `invites.av-design.in`, a subdomain, because `av-design.in` already serves another site. Invite links are path-style. Billing is off, and the first businesses pay outside the app.
+- After launch: Stripe package purchases, wildcard subdomain addresses, a CDN and custom domains.
 
 ## Open decisions
-- Launch domain setup and CDN
+- Domain setup at launch: a CNAME record for `invites` at GoDaddy, the domain added in Vercel, and `av-design.in` verified in Resend
 - Hosting and security: see `planning/hosting-and-security.md`
-- How packages are priced
-- Startup name and domain
+- Package prices and currency
+- Product name

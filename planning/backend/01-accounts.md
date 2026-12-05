@@ -32,6 +32,14 @@ Purpose: stop one account being shared between businesses.
 - Every login step is recorded in the LoginEvent table with its result, time, IP address, browser description and device. A report of accounts with many devices or IP addresses is built later.
 - With `DEVICE_VERIFICATION_ENABLED` off, the code step is skipped and every correct password logs in.
 
+## Rate limits
+Counters live in the RateLimit table, in fixed time windows. Going over a limit returns 429 "too many attempts, try again later".
+- Login: 20 attempts per IP address per 15 minutes, and 10 wrong passwords per email per 15 minutes. Wrong passwords for unknown emails count too, so nothing shows whether an email exists.
+- Sign-up: 5 per IP address per hour.
+- Forgot password: 5 per IP address and 3 per email per hour.
+- Code check: 30 per IP address per 15 minutes, on top of 5 wrong tries per code.
+- Login codes: 5 emailed per account per hour.
+
 ## Sessions
 - The session is a random ID stored in an httpOnly, secure cookie named `session`. We store only a hash of it in the Session table.
 - The Entry layer checks the cookie on every dashboard request with `business.validateSession`, which returns the business id. The Entry layer passes that id to the target service.
@@ -47,12 +55,13 @@ Purpose: stop one account being shared between businesses.
 - **TrustedDevice:** business, hashed device id, browser description, verified time, last used time, created time.
 - **LoginChallenge:** business, hashed code, expiry, wrong-attempt count, used time.
 - **LoginEvent:** business, result (SUCCESS, CODE_SENT, CODE_VERIFIED, WRONG_PASSWORD, WRONG_CODE), time, IP address, browser description, device (optional).
+- **RateLimit:** key, window start, count.
 
 ## APIs
 POST /api/business/signup
 { Content-Type: application/json }
 { name, email }
-{ 200: { message: "sent" } }
+{ 200: { message: "sent" } | 429: { error: "too many attempts, try again later" } }
 
 POST /api/business/set-password
 { Content-Type: application/json }
@@ -62,7 +71,7 @@ POST /api/business/set-password
 POST /api/business/login
 { Content-Type: application/json, Cookie: device (when the browser has one) }
 { email, password }
-{ 200: { business: { id, name, email } }, sets the session cookie | 200: { verificationRequired: true, challengeId } | 401: { error: "invalid credentials" } }
+{ 200: { business: { id, name, email } }, sets the session cookie | 200: { verificationRequired: true, challengeId } | 401: { error: "invalid credentials" } | 429: { error: "too many attempts, try again later" } }
 
 POST /api/business/verify-device
 { Content-Type: application/json }
@@ -72,7 +81,7 @@ POST /api/business/verify-device
 POST /api/business/forgot-password
 { Content-Type: application/json }
 { email }
-{ 200: { message: "sent" } always, whether or not the email exists }
+{ 200: { message: "sent" } always, whether or not the email exists | 429: { error: "too many attempts, try again later" } }
 
 POST /api/business/logout
 { Cookie: session }

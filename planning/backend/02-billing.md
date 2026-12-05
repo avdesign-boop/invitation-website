@@ -1,67 +1,64 @@
 # Billing Service
 
-**Purpose:** businesses pay for our product and get plan limits. Payments run through Stripe.
+**Purpose:** businesses buy template packages. Payments run through Stripe.
 
 ## Billing switch
-With `BILLING_ENABLED` off, `billing.canCreateWedding` always allows and Stripe is not used. The checkout, portal and webhook APIs are built after the demo.
+With `BILLING_ENABLED` off, `billing.canUsePackage` always allows and Stripe is not used.
 
 ## Pricing
-Monthly plans. Each plan has a price and a limit on the number of weddings. No free trial. Limits are configurable so a per-wedding add-on can be added later.
+- One-time fee per package. A business that has paid owns the package and can create any number of weddings with it.
+- No subscription, no wedding limit and no free trial.
+- Each package has its own price. A price can change later. A change applies only to new purchases. Existing customers keep their access and pay nothing more.
 
 ## Flow
-1. The business sees the plans.
-2. It picks one, and we send it to Stripe's checkout page.
-3. Stripe tells us when payment succeeds, and we activate the plan.
-4. Upgrade, downgrade, cancel, invoices and card changes happen in Stripe's customer portal.
-5. Before a wedding is created, Wedding asks Billing whether the limit allows another.
+1. The business opens the package library and sees each package's price and whether it owns the package.
+2. It clicks Buy and goes to Stripe's checkout page.
+3. Stripe confirms the payment to our webhook, and we record the purchase as PAID.
+4. The package now shows in the new-wedding screen.
+5. Before a wedding is created, Wedding asks Billing whether the business owns the package.
 
 ## Rules
-- Every wedding that is not deleted counts toward the limit.
-- Only an ACTIVE subscription can create new weddings.
-- If a plan lapses, existing invites keep working. New weddings are blocked until payment resumes.
-- A business with a subscription changes plans in the customer portal, not through checkout.
-- Webhook events are handled once each; repeated events are ignored.
+- Only a PAID purchase lets a business create a new wedding with the package.
+- A business cannot buy the same package twice.
+- A refund marks the purchase REFUNDED. New weddings with that package are blocked. Existing weddings and their links keep working.
+- Webhook events are handled once each. Repeated events are ignored.
+- Prices live in our database. Each purchase stores the amount that was paid.
 
 ## Data
-- **Plan:** name, monthly price, currency, wedding limit, Stripe price id, active flag.
-- **Subscription:** business (one per business), plan, Stripe customer id, Stripe subscription id, status (NONE, ACTIVE, PAST_DUE or CANCELED), current period end.
+- **PackagePrice:** package (one row per package), amount in the smallest currency unit, currency, Stripe price id, active flag.
+- **PackagePurchase:** business, package, amount paid, currency, Stripe checkout session id, Stripe payment id, status (PENDING, PAID or REFUNDED), created time, paid time. Unique per business and package.
 - **StripeEvent:** event id, processed time.
 
 ## APIs
-GET /api/billing/plans
+GET /api/billing/packages
+{ Cookie: session }
 { }
-{ }
-{ 200: { plans: [ { id, name, priceMonthly, currency, weddingLimit } ] } }
+{ 200: { packages: [ { id, name, description, previewImageUrl, designCount, price: { amount, currency }, owned } ] } | 401: { error: "not logged in" } }
 
 POST /api/billing/checkout
 { Cookie: session, Content-Type: application/json }
-{ planId }
-{ 200: { checkoutUrl } | 404: { error: "plan not found" } | 409: { error: "already subscribed, use the portal" } }
+{ packageId }
+{ 200: { checkoutUrl } | 404: { error: "package not found" } | 409: { error: "already owned" } }
 
-POST /api/billing/portal
+GET /api/billing/purchases
 { Cookie: session }
 { }
-{ 200: { portalUrl } | 400: { error: "no subscription" } }
-
-GET /api/billing/subscription
-{ Cookie: session }
-{ }
-{ 200: { plan: { id, name } | null, status, currentPeriodEnd, usage: { weddings, limit } } | 401: { error: "not logged in" } }
+{ 200: { purchases: [ { packageId, packageName, amount, currency, status, paidAt } ] } | 401: { error: "not logged in" } }
 
 POST /api/billing/webhook
 { Stripe-Signature, Content-Type: application/json }
 { Stripe event }
 { 200: { received: true } | 400: { error: "invalid signature" } }
 
-Events handled: checkout completed, subscription updated, subscription deleted, invoice payment failed.
+Events handled: checkout session completed (purchase becomes PAID) and charge refunded (purchase becomes REFUNDED).
 
 ## Internal calls (through the shared caller function)
-- `billing.canCreateWedding` takes { businessId } and returns { allowed, reason? }. It uses `wedding.countByBusiness` to get the current count.
+- `billing.canUsePackage` takes { businessId, packageId } and returns { allowed }.
+- Billing calls `template.listPackages` and `template.getPackage` for package details.
 
 ## To decide
-- Plan names, prices and limits
-- How packages are priced: included in a plan, or sold separately
-- Currency and tax invoices
+- Package prices and currency
+- Tax invoices (GST)
 
 ## Depends on
-Business, Wedding.
+Business, Template.

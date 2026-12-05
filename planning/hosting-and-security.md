@@ -42,7 +42,7 @@ Requirements:
 - Daily backups kept at least 7 days, and a restore test before launch.
 - Connection pooling for serverless functions (use the pooled address for the app and the direct address for migrations).
 - A Mumbai region, beside the functions. Visitors are served by the edge, so the database should sit next to the functions, not next to the visitors.
-- Separate databases for production, preview and local work.
+- Separate databases for production and for development and previews.
 
 Comparison (prices are from third-party pages and must be verified before buying):
 
@@ -60,6 +60,13 @@ Decision: Supabase Pro in Mumbai, with daily backups kept 7 days. Point-in-time 
 
 A Hyderabad database gives no gain, because the functions run in Mumbai.
 
+Supabase setup notes (check each against Supabase's Connect screen):
+- Create the organization on the Pro plan and a project named `production` in the Mumbai region (`ap-south-1`).
+- The app connects through the transaction pooler (port 6543) with `?pgbouncer=true&connection_limit=1`. Migrations use the session pooler (port 5432), because the direct connection address works only over IPv6.
+- Both addresses are environment variables, `DATABASE_URL` and `DIRECT_URL`, set in Vercel and never committed.
+- Our tables live in custom schemas that Supabase's built-in data API does not expose. Leave its exposed-schemas setting at the default.
+- Daily backups are included. Run a restore test before launch.
+
 The app is plain Postgres through Prisma, so switching host later means a new database address and a data copy.
 
 ### Caching
@@ -68,8 +75,9 @@ The app is plain Postgres through Prisma, so switching host later means a new da
 - A business sees edits on a live link within about a minute. The editor says so.
 
 ### Environments and releases
-- Environments: production, preview, local. Each has its own database and its own keys.
-- Database changes are SQL files in `app/prisma/migrations/`. They are applied with `npx prisma migrate deploy` before the matching deploy, as an explicit step.
+- Environments: production (Supabase Pro) and development and previews (a free Supabase project). Each has its own database and its own keys.
+- Production is the `main` branch. Launch work is built on `end-to-end-flow` and merged into `main`. Vercel is switched to deploy `main` when launch is ready.
+- Database changes are SQL files in `web/server/prisma/migrations/`. They are applied with `npx prisma migrate deploy` before the matching deploy, as an explicit step.
 - Releases go through a pull request, a type check, a lint run and a build.
 
 ### Recovery targets (proposed)
@@ -77,8 +85,8 @@ The app is plain Postgres through Prisma, so switching host later means a new da
 - The loss that matters most is invite links already shared with guests, because a recreated wedding gets new links. Daily backups keep every link older than a day.
 
 ### Monitoring
-- An uptime check on one sample invite page and on `/api/config`.
-- Error tracking for the server and the browser.
+- An uptime check on one sample invite page and on `/api/config`, using Better Stack's free tier for now.
+- No error tracking service. Errors are read in Vercel's logs.
 - Alerts by email, and optionally WhatsApp.
 
 ## 3. Security plan
@@ -102,18 +110,19 @@ The app is plain Postgres through Prisma, so switching host later means a new da
 Authentication endpoints get a limiter that keeps its counters in the database, since login traffic is tiny. Guest pages are protected by the cache instead.
 
 ### Security headers
-Strict-Transport-Security, X-Content-Type-Options, frame protection, a Referrer-Policy, and a Content-Security-Policy that starts in report-only mode.
+Every page sends Strict-Transport-Security (without subdomains), X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy. Invite pages add no-referrer and noindex. `/robots.txt` disallows the invite, dashboard and API paths. A Content-Security-Policy is planned.
 
 ### Privacy
 - The product stores businesses' emails and couples' names. It stores no guest list.
 - Before launch: a privacy policy, terms of use, and a way to delete a business's data on request (India's DPDP Act).
 
 ### Priorities
+Built: rate limits on the login endpoints, the Origin check, security headers, and noindex and no-referrer on invite pages.
+
 Before launch:
-- Rate limits, Origin check, security headers, `noindex` and no-referrer on invite pages.
 - Cross-business access tests.
 - Production database with backups and a tested restore, separate keys per environment.
-- Error tracking and uptime checks.
+- Uptime checks.
 - Privacy policy and terms.
 
 Soon after launch:
@@ -126,4 +135,4 @@ Later:
 - Optional two-step login for owners and an outside security test.
 
 ## 4. Decisions needed
-1. Which monitoring and error tracking tools to use.
+1. Whether Better Stack stays as the uptime check tool, to be revisited.

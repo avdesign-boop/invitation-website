@@ -7,10 +7,11 @@
 - **TrustedDevice:** business, hashed device id, browser description, verified time, last used time, created time.
 - **LoginChallenge:** business, hashed code, expiry, wrong-attempt count, used time.
 - **LoginEvent:** business, result (SUCCESS, CODE_SENT, CODE_VERIFIED, WRONG_PASSWORD, WRONG_CODE), time, IP address, browser description, device (optional).
+- **RateLimit:** key, window start, count. Counters for the rate limits, one row per key and time window.
 - **Package:** name, description, preview image URL, active flag.
 - **Design:** package, unique `key` (the coded page), name, kind (EVENT or SUMMARY), event type (EVENT designs only), guest type (SUMMARY designs only), preview image URL, active flag.
-- **Plan:** name, monthly price, currency, wedding limit, Stripe price id, active flag.
-- **Subscription:** business (one per business), plan, Stripe customer id, Stripe subscription id, status (NONE, ACTIVE, PAST_DUE or CANCELED), current period end.
+- **PackagePrice:** package (one row per package), amount in the smallest currency unit, currency, Stripe price id, active flag.
+- **PackagePurchase:** business, package, amount paid, currency, Stripe checkout session id, Stripe payment id, status (PENDING, PAID or REFUNDED), created time, paid time. Unique per business and package.
 - **StripeEvent:** event id, processed time.
 - **Wedding:** business, unique `slug` (the name used in the invite address), brideName, groomName, package, showDefaultPageWhenOff (default false).
 - **Event:** wedding, name, `side` (BRIDE, GROOM or BOTH), venue, address, mapUrl, `startsAt` (default time), dressCode, note, design (an EVENT design), sortOrder.
@@ -20,6 +21,8 @@
 ## Rules
 - Sessions are random IDs in the `session` cookie, stored hashed in the Session table. The Entry layer checks them with `business.validateSession` and passes the business id to services.
 - A login on a browser that is not a trusted device needs a 6-digit code emailed to the account. A trusted device is a browser with a valid `device` cookie, approved within the last 30 days. Each account trusts at most 3 devices, and approving a fourth replaces the least recently used. Setting a new password removes all trusted devices.
+- Sign-up, login, forgot-password, the code check and login-code emails are rate limited. Going over a limit returns 429 "too many attempts, try again later".
+- A state-changing API request is refused with 403 when its `Origin` header names another site.
 - Deleting a wedding is one endpoint. It removes the wedding's invite links and the wedding together, all or nothing.
 - Time shown for an event on a link: the link's `startsAt` override if set, else the event's default.
 - Invited by for an event on a link: the per-event value if set, else the link's default.

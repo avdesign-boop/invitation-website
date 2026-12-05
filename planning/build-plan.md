@@ -13,11 +13,11 @@ Build in order. Each step lists what to build, where the details live, and how t
 **Status:** done.
 
 **Build**
-- Next.js app in `app/` (TypeScript, App Router, Tailwind CSS 3), replacing its current contents.
+- Next.js app in `web/` (TypeScript, App Router, Tailwind CSS 3), replacing its current contents.
 - One folder per service: business, billing, template, wedding, invite, rendering, entry.
 - Prisma with one Postgres schema per service, with the tables in `LLD.md`.
 - The shared caller function: takes an operation name and typed input, returns typed output. Each service registers its operations with it.
-- Database connection. Ask first how to run Postgres (Neon, Docker or your own).
+- Database connection to Supabase Postgres.
 
 **Done when** the app starts, the tables exist, and a test operation can be called through the caller function.
 
@@ -40,9 +40,9 @@ The demo package needs EVENT designs for a few event types (for example Mehendi,
 ## Step 4: Wedding service
 **Status:** done.
 
-**Build** slug check, wedding create, list, get, edit and delete, event add, edit, delete and reorder, `wedding.findBySlug`, `wedding.getEvents`, `wedding.countByBusiness`. Wedding create calls `billing.canCreateWedding`. Details: `backend/04-wedding.md`.
+**Build** slug check, wedding create, list, get, edit and delete, event add, edit, delete and reorder, `wedding.findBySlug`, `wedding.getEvents`, Wedding create calls `billing.canUsePackage`. Details: `backend/04-wedding.md`.
 
-Billing for the demo has only `billing.canCreateWedding`, which checks that the business has an ACTIVE subscription. A seeded demo business is ACTIVE. Details: `backend/02-billing.md`.
+Billing for the demo has only `billing.canUsePackage`, which checks that the business owns the package. Details: `backend/02-billing.md`.
 
 **Done when** a logged-in business can create a wedding with a package, add events with designs, and delete the wedding.
 
@@ -69,7 +69,7 @@ Details: `backend/06-invitation-rendering.md`, `backend/07-domain.md`, `backend/
 
 **Build** a demo seed: a demo business set to ACTIVE, one wedding with its events and several links (a summary link and single-event links, with different times and invited by).
 
-The demo data is in `app/demo/`. The settings and commands are in `demo.md`.
+The demo data is in `web/server/demo/`. The settings and commands are in `demo.md`.
 
 **Done when** the whole flow in `end-to-end-flow.md` runs from sign-up to viewing the invite.
 
@@ -81,11 +81,11 @@ The demo data is in `app/demo/`. The settings and commands are in `demo.md`.
 **Done when** a business can do the full flow in the browser.
 
 ## Step 9: Deploy
-**Status:** Neon database linked. Deploy to Vercel in progress.
+**Status:** done. The demo deployment is retired.
 
-**Build** deploy to Vercel with Neon Postgres. Ask before any infra change. No domain changes for the demo.
+**Build** deploy to Vercel with Supabase Postgres. Ask before any infra change.
 
 **Done when** your partner can open the demo and a sample invite link.
 
 ## After the demo
-Stripe checkout, portal and webhook, email setup (Resend account and sender domain), wildcard subdomain addresses, analytics, custom domains. See `decisions.md` for open points.
+Stripe checkout and webhook for package purchases, email setup (Resend account and sender domain), wildcard subdomain addresses, analytics, custom domains. See `decisions.md` for open points.

@@ -2,7 +2,7 @@
 
 Every request from the browser enters through the Entry layer. For dashboard calls it checks the session cookie with `business.validateSession` and passes the business id to the target service. Services talk to each other only through the shared caller function (shown as `service.operation`).
 
-## 1. Business registers and subscribes
+## 1. Business registers
 
 | Step | Browser to Entry layer | Internal calls |
 |---|---|---|
@@ -11,24 +11,23 @@ Every request from the browser enters through the Entry layer. For dashboard cal
 | Set password | POST /api/business/set-password { token, password } | `business.setPassword` checks the token (unused, not expired), saves the password hash, marks the email verified, ends the business's existing sessions |
 | Log in | POST /api/business/login { email, password } | `business.login` checks the password. On a trusted device it creates a Session and the Entry layer sets its ID in the session cookie. On any other browser it emails a 6-digit code and answers `verificationRequired` |
 | Verify the browser | POST /api/business/verify-device { challengeId, code } | `business.verifyDevice` checks the code, trusts the browser (at most 3 devices per account), and creates a Session. The Entry layer sets the session and device cookies |
-| See plans | GET /api/billing/plans | `billing.listPlans` |
-| Choose a plan | POST /api/billing/checkout { planId } | `billing.createCheckout` creates the Stripe checkout and returns its URL |
-| Pay | The browser goes to Stripe | none |
-| Stripe confirms | Stripe calls POST /api/billing/webhook (signature, no cookie) | `billing.handleWebhook` verifies the signature, ignores repeated events, sets the Subscription to ACTIVE |
 
-## 2. Business browses packages
+## 2. Business browses and buys a package
 
 | Step | Browser to Entry layer | Internal calls |
 |---|---|---|
-| List packages | GET /api/packages | `template.listPackages` |
+| List packages with prices | GET /api/billing/packages | `billing.listPackages` calls `template.listPackages` and adds each price and whether the business owns it |
 | View a package | GET /api/packages/{id} | `template.getPackage` returns the package with its EVENT and SUMMARY designs and previews |
+| Buy a package | POST /api/billing/checkout { packageId } | `billing.createCheckout` creates the Stripe checkout and returns its URL |
+| Pay | The browser goes to Stripe | none |
+| Stripe confirms | Stripe calls POST /api/billing/webhook (signature, no cookie) | `billing.handleWebhook` verifies the signature, ignores repeated events, sets the PackagePurchase to PAID |
 
 ## 3. Business creates a wedding, events and an invite link
 
 | Step | Browser to Entry layer | Internal calls |
 |---|---|---|
 | Check the slug | GET /api/weddings/slug-check?slug=aarav-meera | `wedding.slugCheck` |
-| Create the wedding | POST /api/weddings { brideName, groomName, slug, packageId } | `wedding.create` calls `billing.canCreateWedding`, which calls `wedding.countByBusiness`. If allowed, the Wedding is saved with its package |
+| Create the wedding | POST /api/weddings { brideName, groomName, slug, packageId } | `wedding.create` calls `billing.canUsePackage`. If the business owns the package, the Wedding is saved with it |
 | Add an event | POST /api/weddings/{id}/events { name, side, venue, address, mapUrl, startsAt, dressCode, note, designId } | `wedding.addEvent` calls `template.getDesign` to confirm the design is an EVENT design in the wedding's package, then saves the event |
 | Create a single-event link | POST /api/weddings/{id}/links { type: SINGLE_EVENT, side, audienceLabel, customText, events: [ { eventId, invitedBy?, startsAt? } ] } | `invite.create` calls `wedding.getEvents` to confirm the event belongs to the wedding, then saves the link with a random token and returns its URL |
 | Create a summary link | POST /api/weddings/{id}/links { type: SUMMARY, side, audienceLabel, designId, customText, events: [ ... ] } | Same as above, plus `template.getDesign` to confirm the design is a SUMMARY design in the wedding's package |
@@ -50,12 +49,9 @@ Every request from the browser enters through the Entry layer. For dashboard cal
 Not-found and turned-off cases are described in `backend/10-link-open-flow.md`.
 
 ## Demo
-A demo skips the register, plan and payment steps in section 1 by using the settings and sample data described in `demo.md`.
+A demo skips the register and payment steps in sections 1 and 2 by using the settings and sample data described in `demo.md`.
 
 ## Open points
 1. Email setup before launch: a Resend account, a verified sender domain, the API key and the sender address.
-2. How we create and add our packages and designs.
-3. How packages are priced: included in a plan, or sold separately.
-4. Whether a wedding's package can change after events exist.
-5. All-or-nothing deletes if services are split into separate programs.
-6. Launch domain setup (wildcard subdomain, nameserver move) and where preview images and static design files are hosted.
+2. All-or-nothing deletes if services are split into separate programs.
+3. Launch domain setup (wildcard subdomain, nameserver move) and where preview images and static design files are hosted.

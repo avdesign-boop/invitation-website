@@ -4,8 +4,13 @@
 - Stack: Next.js, Postgres with Prisma, Stripe. Start as one app, split into services later if needed.
 - No RSVP.
 - Demo addresses carry the slug in the path: `<app-url>/w/{slug}/i/{token}`. At launch they use `{slug}.<our-domain>/i/{token}`. The Entry layer supports both.
-- Feature settings: `SIGNUP_ENABLED`, `BILLING_ENABLED`, `DEVICE_VERIFICATION_ENABLED` and `LOGIN_HINT_EMAIL` / `LOGIN_HINT_PASSWORD` turn sign-up, billing, the new-device email code and a login hint on or off with no code changes. A demo is one combination of these settings plus the sample data in `app/demo/` (see `planning/demo.md`).
-- Demo hosting: Vercel free tier for the app, Neon free tier for Postgres, no domain changes. At launch we add the wildcard subdomain and move the domain's nameservers to Vercel or Cloudflare.
+- Feature settings: `SIGNUP_ENABLED`, `BILLING_ENABLED`, `DEVICE_VERIFICATION_ENABLED` and `LOGIN_HINT_EMAIL` / `LOGIN_HINT_PASSWORD` turn sign-up, billing, the new-device email code and a login hint on or off with no code changes. A demo is one combination of these settings plus the sample data in `web/server/demo/` (see `planning/demo.md`).
+- Database host: Supabase only. Production is Supabase Pro in Mumbai. Development and previews use a separate free Supabase project. Neon is retired.
+- The demo is retired and its Vercel deployment is no longer needed.
+- Releases: launch work is built on `end-to-end-flow`, which is merged into `main`. `main` serves production, and Vercel is switched to deploy `main` when launch is ready.
+- Launch address: `invites.av-design.in`, a subdomain, because `av-design.in` already serves another site from GitHub Pages and stays untouched. Invite links stay path-style at launch (`invites.av-design.in/w/{slug}/i/{token}`). Per-wedding subdomain addresses come after launch.
+- At launch billing is off (`BILLING_ENABLED=false`) and the first businesses pay outside the app. Stripe package purchases come after launch.
+- Sign-up, login, forgot-password, the code check and login-code emails are rate limited with counters in the database. A state-changing API request must come from our own site.
 - Events are tagged bride, groom or both.
 - No guest list and no per-guest links. The business creates invite links, the couple shares them.
 - A link is either a single event or a summary of chosen events. A summary link has its own summary design. Each event on a link can have its own time and invited by.
@@ -24,8 +29,10 @@
 - One email per business. No team access in MVP.
 - Stopping account sharing: a login from a browser that is not a trusted device needs a 6-digit code emailed to the account owner. A browser becomes trusted through a `device` cookie, for 30 days after its last code check. Each account trusts at most 3 devices, and approving another replaces the least recently used. Every login step is recorded in a login history. Limiting active sessions was rejected because logins are short and occasional.
 - Email: magic links are sent through Resend's HTTP API. When `RESEND_API_KEY` and `EMAIL_FROM` are not set, the link is printed in the server log.
-- Pricing: monthly plans with a limit on active weddings per plan. Plan limits are configurable so a per-wedding add-on can be added later.
-- Billing: Stripe checkout and customer portal, no free trial. Every wedding not deleted counts toward the plan limit. If a plan lapses, existing invites keep working and new weddings are blocked.
+- Pricing: one-time fee per package. A business that pays owns the package and can create any number of weddings with it. There is no subscription and no wedding limit. A future price change applies only to new purchases.
+- Billing: Stripe checkout for a package, and a webhook records the purchase. A refund blocks new weddings with that package, and existing weddings keep working.
+- Packages are added manually through GitHub (a design in code plus a seed run) at launch. A wedding's package cannot change after the wedding is created.
+- Guest pages are English only and times are India (IST) only at launch.
 - A turned-off link shows the wedding's default page if the business enabled it, otherwise redirects to our company website. A link that does not exist redirects to our company website.
 - The wedding slug can be edited. Links already shared with the old slug stop working, and the business is responsible for resharing.
 - Database reliability: the app adds `connect_timeout=15` to the database address when it has none, and retries a query up to three times when the database cannot be reached. Unexpected errors show a friendly error page.
@@ -34,17 +41,16 @@
 - No code until HLD and LLD are complete.
 
 ## Open
-- A report that flags accounts with many devices or IP addresses, built from the login history
-- A page where the owner can see and remove trusted devices
 - Email setup before launch: a Resend account, a verified sender domain (SPF and DKIM records at the DNS provider), and the `RESEND_API_KEY` and `EMAIL_FROM` values
-- How we create and add our packages and designs
+- Domain setup at launch: a CNAME record for `invites` at GoDaddy, the domain added in Vercel, and `av-design.in` verified in Resend (DNS records at GoDaddy)
+- Hosting and security: the plan is in `hosting-and-security.md`. There is no error tracking service; errors are read in Vercel's logs. Uptime checks use Better Stack's free tier for now, to be revisited
+- Product name, set at the very end
+- Package prices and currency, and tax invoices (GST), to be discussed later
 - All-or-nothing deletes if services are split into separate programs
-- How packages are priced: included in a plan, or sold separately
-- Whether a wedding's package can change after events exist
-- Launch domain setup (wildcard subdomain, nameserver move) and CDN
-- Hosting and security: the plan is in `hosting-and-security.md`. Decision pending: monitoring tools
-- Local database: Docker Postgres, own Postgres, or SQLite
-- Startup name and domain (placeholder `ROOT_DOMAIN`)
-- Custom domains for businesses: v1 or later
-- Languages needed on the guest page
-- Timezone handling: India only, or per wedding
+
+## After launch
+- A page where the owner can see and remove trusted devices
+- A report that flags accounts with many devices or IP addresses, built from the login history
+- An admin screen for adding packages and designs
+- Custom domains for businesses
+- More guest-page languages, and timezones beyond India
