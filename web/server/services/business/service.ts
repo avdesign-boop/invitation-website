@@ -75,6 +75,7 @@ export async function signup(input: { name: string; email: string } & RequestCon
   assertSignupEnabled();
   await enforce(`signup:ip:${clientKey(input)}`, 5, ONE_HOUR);
   const email = normalizeEmail(input.email);
+  await enforce(`signup:email:${email}`, 3, ONE_HOUR);
   const existing = await db.business.findUnique({ where: { email } });
   if (existing?.passwordHash) {
     return { ok: true };
@@ -122,6 +123,7 @@ export async function setPassword(input: { token: string; password: string }): P
     });
     await tx.session.deleteMany({ where: { businessId: link.businessId } });
     await tx.trustedDevice.deleteMany({ where: { businessId: link.businessId } });
+    await tx.loginChallenge.deleteMany({ where: { businessId: link.businessId } });
   });
   return { ok: true };
 }
@@ -221,20 +223,17 @@ export async function verifyDevice(
   if (!challenge || challenge.usedAt || challenge.expiresAt < new Date()) {
     throw new AppError(400, "invalid or expired code");
   }
-  if (challenge.attempts >= MAX_CODE_ATTEMPTS) {
+  const attempt = await db.loginChallenge.updateMany({
+    where: { id: challenge.id, usedAt: null, attempts: { lt: MAX_CODE_ATTEMPTS } },
+    data: { attempts: { increment: 1 } },
+  });
+  if (attempt.count === 0) {
     throw new AppError(429, "too many attempts");
   }
 
   const business = challenge.business;
   if (!safeEqualHex(challenge.codeHash, sha256(`${challenge.id}:${input.code}`))) {
-    const updated = await db.loginChallenge.update({
-      where: { id: challenge.id },
-      data: { attempts: { increment: 1 } },
-    });
     await recordEvent(business.id, "WRONG_CODE", input);
-    if (updated.attempts >= MAX_CODE_ATTEMPTS) {
-      throw new AppError(429, "too many attempts");
-    }
     throw new AppError(400, "invalid or expired code");
   }
 
