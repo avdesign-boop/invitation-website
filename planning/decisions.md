@@ -34,20 +34,23 @@
 - Guest pages are English only and times are India (IST) only at launch.
 - A turned-off link shows the wedding's default page if the business enabled it, otherwise redirects to our company website. A link that does not exist redirects to our company website.
 - The wedding slug can be edited. Links already shared with the old slug stop working, and the business is responsible for resharing.
-- Database reliability: the app adds `connect_timeout=15` to the database address when it has none, and retries a query up to three times when the database cannot be reached. Unexpected errors show a friendly error page.
+- Database reliability: the app adds `connect_timeout=15` to the database address when it has none, and retries a query up to three times only when the database could not be reached at all, so a write is never saved twice. Unexpected errors show a friendly error page.
 - Hosting: the service stays local to Hyderabad for at least a year. Budget is about ₹5,000 a month for hosting and the database. The app runs on Vercel Pro with functions in Mumbai. The database is Supabase Pro in Mumbai, with daily backups kept 7 days.
 - Language per service is decided as each service is planned.
 - No code until HLD and LLD are complete.
 
 ## Open
+- Invite link format: how to make links shorter and more readable. Options are a shorter path with an 8-character code, or a subdomain per wedding (`{slug}.av-design.in/<code>`), which needs a wildcard CNAME and certificate delegation at GoDaddy and Vercel
 - Email setup before launch: a Resend account, a verified sender domain (SPF and DKIM records at the DNS provider), and the `RESEND_API_KEY` and `EMAIL_FROM` values
 - Domain setup at launch: a CNAME record for `invites` at GoDaddy, the domain added in Vercel, and `av-design.in` verified in Resend (DNS records at GoDaddy)
 - Hosting and security: the plan is in `hosting-and-security.md`. There is no error tracking service; errors are read in Vercel's logs. Uptime checks use Better Stack's free tier for now, to be revisited
+- Moving hosting from Vercel to Hostinger to cut cost, together with the main site's move. The plan is in `hostinger-move.md`
 - Product name, set at the very end
 - Package prices and currency, and tax invoices (GST), to be discussed later
 - All-or-nothing deletes if services are split into separate programs
 
 ## After launch
+- Pagination for the weddings list: upcoming weddings first, older ones in pages of about 50 with a "Load more" button
 - A page where the owner can see and remove trusted devices
 - A report that flags accounts with many devices or IP addresses, built from the login history
 - An admin screen for adding packages and designs

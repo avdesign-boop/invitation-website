@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-const RETRYABLE_CODES = new Set(["P1001", "P1002", "P1017"]);
+const RETRYABLE_CODES = new Set(["P1001"]);
 const RETRY_DELAYS_MS = [500, 1500, 3000];
 const CONNECT_TIMEOUT_SECONDS = "15";
 

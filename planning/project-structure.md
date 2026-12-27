@@ -9,7 +9,7 @@ The project folder is `web/`. It has a backend side and a frontend side.
 - `web/server/services/` : all the logic, one folder per service: `business`, `billing`, `template`, `wedding`, `invite`, `rendering`, `entry`. `server/services/index.ts` imports every service so all operations are registered.
 - `web/server/lib/` : helpers used by the services and the API routes.
   - `call.ts` : the shared caller function (`register`, `call`) and the per-operation HTTP rules.
-  - `db.ts` : the Prisma client, `withTransaction` and `isUniqueViolation`. The client adds `connect_timeout=15` to the database address when it has none, and retries a query up to three times when the database cannot be reached (for example while a sleeping database wakes up). Queries inside a transaction are not retried.
+  - `db.ts` : the Prisma client, `withTransaction` and `isUniqueViolation`. The client adds `connect_timeout=15` to the database address when it has none, and retries a query up to three times only when the database could not be reached at all (connection refused or failed to start). A dropped connection is not retried, because the query may already have run. Queries inside a transaction are not retried.
   - `errors.ts` : `AppError(status, message)`.
   - `http.ts` : `handle` (turns errors into responses) and the route builders `authedRoute` and `publicRoute`.
   - `config.ts` : the feature settings (`signupEnabled`, `billingEnabled`, `deviceVerificationEnabled`) read from environment variables.
