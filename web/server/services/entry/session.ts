@@ -32,8 +32,9 @@ export function readDeviceId(request: NextRequest): string | undefined {
 }
 
 export function readClientIp(request: NextRequest): string | undefined {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip") || undefined;
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
+  return realIp || forwarded || undefined;
 }
 
 export function setSessionCookie(response: NextResponse, session: SessionGrant): void {

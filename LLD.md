@@ -20,7 +20,7 @@
 
 ## Rules
 - Sessions are random IDs in the `session` cookie, stored hashed in the Session table. The Entry layer checks them with `business.validateSession` and passes the business id to services.
-- A login on a browser that is not a trusted device needs a 6-digit code emailed to the account. A trusted device is a browser with a valid `device` cookie, approved within the last 30 days. Each account trusts at most 3 devices, and approving a fourth replaces the least recently used. Setting a new password removes all trusted devices.
+- A login on a browser that is not a trusted device needs a 6-digit code emailed to the account. A trusted device is a browser with a valid `device` cookie, approved within the last 30 days. Each account trusts at most 3 devices, and approving a fourth replaces the least recently used. Setting a new password removes all trusted devices and pending login codes.
 - Sign-up, login, forgot-password, the code check and login-code emails are rate limited. Going over a limit returns 429 "too many attempts, try again later".
 - A state-changing API request is refused with 403 when its `Origin` header names another site.
 - Deleting a wedding is one endpoint. It removes the wedding's invite links and the wedding together, all or nothing.

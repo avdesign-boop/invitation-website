@@ -46,6 +46,7 @@ Related flow: [backend/10-link-open-flow.md](backend/10-link-open-flow.md) (what
 - [end-to-end-flow.md](end-to-end-flow.md): the whole journey, step by step
 - [build-plan.md](build-plan.md): the order to build in, with done-when checks
 - [hosting-and-security.md](hosting-and-security.md): expected load, the hosting plan and the security plan
+- [hostinger-move.md](hostinger-move.md): the plan to move hosting from Vercel to Hostinger
 
 ## Working rules (from Claude.md)
 Ask before infra changes and before running tools. Summary after every code change. Keep HLD.md and LLD.md updated. No code comments unless asked.

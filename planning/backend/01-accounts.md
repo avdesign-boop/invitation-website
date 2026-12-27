@@ -15,7 +15,7 @@
 Rules:
 - Each magic link works once and expires in 30 minutes.
 - No Google sign-in.
-- Setting a new password ends all of the business's existing sessions and removes all of its trusted devices.
+- Setting a new password ends all of the business's existing sessions and removes all of its trusted devices and pending login codes.
 - Magic links and login codes are emailed through Resend when `RESEND_API_KEY` and `EMAIL_FROM` are set. Otherwise they are printed in the server log.
 - With `SIGNUP_ENABLED` off, sign-up returns 403 "sign-up is turned off".
 
@@ -25,7 +25,7 @@ One email per business. No team access in MVP.
 Purpose: stop one account being shared between businesses.
 - A device is a browser. A trusted browser holds a long-lasting httpOnly, secure cookie named `device` with a random ID. We store only its hash in the TrustedDevice table.
 - After the password is correct, the login succeeds at once if the `device` cookie matches a TrustedDevice of the account that was verified in the last 30 days. Otherwise we create a LoginChallenge, email a 6-digit code to the account's email, and answer `verificationRequired`.
-- The code expires in 10 minutes, works once, and allows 5 wrong attempts.
+- The code expires in 10 minutes, works once, and allows 5 tries. Each try is counted before the code is compared, so tries sent at the same moment cannot get past the limit.
 - A correct code trusts the browser (verified time set to now), sets the `device` cookie, and starts the session.
 - Each account trusts at most 3 devices. A fourth approval replaces the least recently used device.
 - A trusted device must be approved with a new code 30 days after its last code check, even if it is used every day.
@@ -35,7 +35,7 @@ Purpose: stop one account being shared between businesses.
 ## Rate limits
 Counters live in the RateLimit table, in fixed time windows. Going over a limit returns 429 "too many attempts, try again later".
 - Login: 20 attempts per IP address per 15 minutes, and 10 wrong passwords per email per 15 minutes. Wrong passwords for unknown emails count too, so nothing shows whether an email exists.
-- Sign-up: 5 per IP address per hour.
+- Sign-up: 5 per IP address and 3 per email per hour.
 - Forgot password: 5 per IP address and 3 per email per hour.
 - Code check: 30 per IP address per 15 minutes, on top of 5 wrong tries per code.
 - Login codes: 5 emailed per account per hour.
